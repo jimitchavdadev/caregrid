@@ -1,0 +1,14 @@
+services:
+  postgres:
+    network_mode: host
+    command: ["-p", "${POSTGRES_PORT:-5501}"]
+    ports: !reset []
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p ${POSTGRES_PORT:-5501} -U ${POSTGRES_USER:-caregrid} -d ${POSTGRES_DB:-caregrid}"]
+
+  redis:
+    network_mode: host
+    command: ["redis-server", "--port", "${REDIS_PORT:-6381}"]
+    ports: !reset []
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "${REDIS_PORT:-6381}", "ping"]
