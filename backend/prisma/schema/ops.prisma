@@ -1,0 +1,86 @@
+enum AppointmentStatus {
+  SCHEDULED
+  CHECKED_IN
+  IN_CONSULTATION
+  COMPLETED
+  CANCELLED
+}
+
+enum ShiftType {
+  MORNING
+  EVENING
+  NIGHT
+  ON_CALL
+}
+
+enum BillingStatus {
+  DRAFT
+  QUEUED
+  HANDED_OFF
+  SETTLED
+}
+
+model StaffShift {
+  id           String      @id @default(uuid())
+  staffId      String
+  staff        StaffMember @relation(fields: [staffId], references: [id])
+  departmentId String
+  department   Department  @relation(fields: [departmentId], references: [id])
+  shiftType    ShiftType
+  shiftStart   DateTime
+  shiftEnd     DateTime
+  notes        String?
+  createdAt    DateTime    @default(now())
+
+  @@index([staffId, shiftStart, shiftEnd])
+  @@index([departmentId, shiftStart])
+}
+
+model Appointment {
+  id             String            @id @default(uuid())
+  patientId      String
+  patient        Patient           @relation(fields: [patientId], references: [id])
+  doctorId       String
+  doctor         StaffMember       @relation(fields: [doctorId], references: [id])
+  departmentId   String
+  department     Department        @relation(fields: [departmentId], references: [id])
+  scheduledStart DateTime
+  scheduledEnd   DateTime
+  reason         String
+  status         AppointmentStatus @default(SCHEDULED)
+  createdAt      DateTime          @default(now())
+
+  @@index([doctorId, scheduledStart, scheduledEnd])
+  @@index([departmentId, scheduledStart])
+}
+
+model BillingHandoff {
+  id          String              @id @default(uuid())
+  handoffRef  String?             @unique
+  admissionId String              @unique
+  admission   Admission           @relation(fields: [admissionId], references: [id])
+  status      BillingStatus       @default(DRAFT)
+  totalCents  Int                 @default(0)
+  jobId       String?
+  queuedAt    DateTime?
+  handedOffAt DateTime?
+  settledAt   DateTime?
+  items       BillingChargeItem[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([status])
+}
+
+model BillingChargeItem {
+  id          String         @id @default(uuid())
+  handoffId   String
+  handoff     BillingHandoff @relation(fields: [handoffId], references: [id], onDelete: Cascade)
+  code        String
+  description String
+  quantity    Int            @default(1)
+  unitCents   Int
+  createdAt   DateTime       @default(now())
+
+  @@index([handoffId])
+}

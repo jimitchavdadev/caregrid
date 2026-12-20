@@ -1,0 +1,85 @@
+enum BedStatus {
+  AVAILABLE
+  OCCUPIED
+  CLEANING
+  MAINTENANCE
+}
+
+enum AcuityLevel {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum AdmissionStatus {
+  ACTIVE
+  DISCHARGED
+  TRANSFERRED
+}
+
+model Ward {
+  id           String     @id @default(uuid())
+  code         String     @unique
+  name         String
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  beds         Bed[]
+  createdAt    DateTime   @default(now())
+
+  @@index([departmentId])
+}
+
+model Bed {
+  id         String      @id @default(uuid())
+  bedCode    String      @unique
+  roomNumber String
+  bedType    String      @default("STANDARD")
+  status     BedStatus   @default(AVAILABLE)
+  wardId     String
+  ward       Ward        @relation(fields: [wardId], references: [id])
+  admissions Admission[]
+  updatedAt  DateTime    @updatedAt
+
+  @@index([wardId, status])
+}
+
+model Patient {
+  id               String        @id @default(uuid())
+  mrn              String        @unique
+  firstName        String
+  lastName         String
+  dateOfBirth      DateTime
+  gender           String
+  phone            String
+  allergies        String?
+  emergencyContact String
+  admissions       Admission[]
+  appointments     Appointment[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([lastName, firstName])
+}
+
+model Admission {
+  id             String          @id @default(uuid())
+  admissionCode  String          @unique
+  patientId      String
+  patient        Patient         @relation(fields: [patientId], references: [id])
+  departmentId   String
+  department     Department      @relation(fields: [departmentId], references: [id])
+  bedId          String
+  bed            Bed             @relation(fields: [bedId], references: [id])
+  attendingId    String
+  attending      StaffMember     @relation(fields: [attendingId], references: [id])
+  acuity         AcuityLevel     @default(MEDIUM)
+  chiefComplaint String
+  status         AdmissionStatus @default(ACTIVE)
+  admittedAt     DateTime        @default(now())
+  dischargedAt   DateTime?
+  billingHandoff BillingHandoff?
+
+  @@index([status, departmentId])
+  @@index([patientId])
+}
