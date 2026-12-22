@@ -5,17 +5,20 @@ import Link from 'next/link';
 import { AppShell } from '@/components/AppShell';
 import { StatusBadge } from '@/components/StatusBadge';
 import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import { DashboardSummary } from '@/lib/types';
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!user) return;
     apiFetch<DashboardSummary>('/dashboard/summary')
       .then(setData)
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load metrics'));
-  }, []);
+  }, [user]);
 
   return (
     <AppShell title="Operations Command Center" subtitle="Real-time hospital bed capacity, admissions acuity, and billing hand-offs">

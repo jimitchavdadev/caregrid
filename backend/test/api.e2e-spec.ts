@@ -143,4 +143,28 @@ describe('CareGrid API Integration (PostgreSQL + Redis + BullMQ)', () => {
       .send({ status: 'AVAILABLE' })
       .expect(200);
   });
+
+  it('returns 404 on unknown patientId during admission instead of 500', async () => {
+    const bedsRes = await request(app.getHttpServer())
+      .get('/api/beds?status=AVAILABLE')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    const staffRes = await request(app.getHttpServer())
+      .get('/api/departments/staff')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post('/api/admissions')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        patientId: '00000000-0000-4000-8000-000000000000',
+        departmentId: bedsRes.body[0].ward.department.id,
+        bedId: bedsRes.body[0].id,
+        attendingId: staffRes.body[0].id,
+        acuity: 'LOW',
+        chiefComplaint: 'Unknown patient check',
+      })
+      .expect(404);
+  });
 });
