@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { AuthUser } from '../common/decorators/current-user.decorator';
@@ -45,8 +46,7 @@ export class PatientsService {
   }
 
   async create(dto: CreatePatientDto, actor: AuthUser) {
-    const suffix = Math.floor(1000 + Math.random() * 9000);
-    const mrn = `MRN-${new Date().getFullYear()}-${suffix}-${Date.now().toString().slice(-3)}`;
+    const mrn = `MRN-${new Date().getFullYear()}-${randomUUID().slice(0, 8).toUpperCase()}`;
     const patient = await this.prisma.patient.create({
       data: {
         mrn,

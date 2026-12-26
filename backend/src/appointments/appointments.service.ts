@@ -30,6 +30,15 @@ export class AppointmentsService {
       throw new BadRequestException('Appointment end time must be after start time');
     }
 
+    const [patient, doctor, department] = await Promise.all([
+      this.prisma.patient.findUnique({ where: { id: dto.patientId }, select: { id: true } }),
+      this.prisma.staffMember.findUnique({ where: { id: dto.doctorId }, select: { id: true } }),
+      this.prisma.department.findUnique({ where: { id: dto.departmentId }, select: { id: true } }),
+    ]);
+    if (!patient) throw new NotFoundException('Patient not found');
+    if (!doctor) throw new NotFoundException('Doctor not found');
+    if (!department) throw new NotFoundException('Department not found');
+
     const overlap = await this.prisma.appointment.findFirst({
       where: {
         doctorId: dto.doctorId,

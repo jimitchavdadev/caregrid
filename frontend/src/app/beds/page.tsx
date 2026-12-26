@@ -4,21 +4,24 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { StatusBadge } from '@/components/StatusBadge';
 import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import { Bed, BedStatus } from '@/lib/types';
 
 export default function BedsPage() {
+  const { user } = useAuth();
   const [beds, setBeds] = useState<Bed[]>([]);
   const [filter, setFilter] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (!user) return;
     try {
       const data = await apiFetch<Bed[]>(`/beds${filter ? `?status=${filter}` : ''}`);
       setBeds(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load beds');
     }
-  }, [filter]);
+  }, [user, filter]);
 
   useEffect(() => {
     void load();

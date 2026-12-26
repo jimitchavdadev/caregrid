@@ -14,6 +14,9 @@ describe('AdmissionsService', () => {
 
   it('prevents admitting a patient who already has an active admission', async () => {
     const tx = {
+      patient: { findUnique: jest.fn().mockResolvedValue({ id: 'p1' }) },
+      department: { findUnique: jest.fn().mockResolvedValue({ id: 'd1' }) },
+      staffMember: { findUnique: jest.fn().mockResolvedValue({ id: 's1' }) },
       admission: { findFirst: jest.fn().mockResolvedValue({ id: 'adm-1', status: AdmissionStatus.ACTIVE }) },
     };
     const prismaMock = {
@@ -38,6 +41,9 @@ describe('AdmissionsService', () => {
 
   it('prevents occupying a non-available bed', async () => {
     const tx = {
+      patient: { findUnique: jest.fn().mockResolvedValue({ id: 'p1' }) },
+      department: { findUnique: jest.fn().mockResolvedValue({ id: 'd1' }) },
+      staffMember: { findUnique: jest.fn().mockResolvedValue({ id: 's1' }) },
       admission: { findFirst: jest.fn().mockResolvedValue(null) },
       bed: { findUnique: jest.fn().mockResolvedValue({ id: 'b1', bedCode: 'ICU-201', status: BedStatus.OCCUPIED }) },
     };
