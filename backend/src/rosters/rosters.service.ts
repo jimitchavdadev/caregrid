@@ -25,6 +25,12 @@ export class RostersService {
     if (end <= start) {
       throw new BadRequestException('Shift end time must be after shift start time');
     }
+    const [staff, department] = await Promise.all([
+      this.prisma.staffMember.findUnique({ where: { id: dto.staffId }, select: { id: true } }),
+      this.prisma.department.findUnique({ where: { id: dto.departmentId }, select: { id: true } }),
+    ]);
+    if (!staff) throw new NotFoundException('Staff member not found');
+    if (!department) throw new NotFoundException('Department not found');
     const overlap = await this.prisma.staffShift.findFirst({
       where: {
         staffId: dto.staffId,

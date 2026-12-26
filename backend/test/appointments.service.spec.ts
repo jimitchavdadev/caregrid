@@ -28,6 +28,9 @@ describe('AppointmentsService', () => {
 
   it('rejects overlapping doctor appointments with ConflictException', async () => {
     const prismaMock = {
+      patient: { findUnique: jest.fn().mockResolvedValue({ id: 'p1' }) },
+      staffMember: { findUnique: jest.fn().mockResolvedValue({ id: 'd1' }) },
+      department: { findUnique: jest.fn().mockResolvedValue({ id: 'dep1' }) },
       appointment: {
         findFirst: jest.fn().mockResolvedValue({ id: 'existing-appt' }),
       },

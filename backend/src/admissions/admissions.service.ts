@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { AdmissionStatus, BedStatus, BillingStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -28,6 +29,15 @@ export class AdmissionsService {
 
   async admit(dto: CreateAdmissionDto, actor: AuthUser) {
     const admission = await this.prisma.$transaction(async (tx) => {
+      const [patient, department, attending] = await Promise.all([
+        tx.patient.findUnique({ where: { id: dto.patientId }, select: { id: true } }),
+        tx.department.findUnique({ where: { id: dto.departmentId }, select: { id: true } }),
+        tx.staffMember.findUnique({ where: { id: dto.attendingId }, select: { id: true } }),
+      ]);
+      if (!patient) throw new NotFoundException('Patient not found');
+      if (!department) throw new NotFoundException('Department not found');
+      if (!attending) throw new NotFoundException('Attending clinician not found');
+
       const existingActive = await tx.admission.findFirst({
         where: { patientId: dto.patientId, status: AdmissionStatus.ACTIVE },
       });
@@ -46,7 +56,7 @@ export class AdmissionsService {
       if (updated.count === 0) {
         throw new ConflictException('Bed allocation conflicted with another concurrent admission');
       }
-      const code = `ADM-${new Date().getFullYear()}-${Date.now().toString().slice(-5)}`;
+      const code = `ADM-${new Date().getFullYear()}-${randomUUID().slice(0, 8).toUpperCase()}`;
       const created = await tx.admission.create({
         data: {
           admissionCode: code,

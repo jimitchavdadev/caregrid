@@ -4,18 +4,21 @@ import React, { useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { StatusBadge } from '@/components/StatusBadge';
 import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import { AuditLog } from '@/lib/types';
 
 export default function AuditPage() {
+  const { user } = useAuth();
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [resourceType, setResourceType] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!user) return;
     apiFetch<AuditLog[]>(`/audit-logs${resourceType ? `?resourceType=${resourceType}` : ''}`)
       .then(setLogs)
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load audit logs'));
-  }, [resourceType]);
+  }, [user, resourceType]);
 
   return (
     <AppShell title="Immutable Audit Trail" subtitle="Traceable record of admissions, bed allocations, schedules, and billing handoffs">

@@ -4,21 +4,24 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { StatusBadge } from '@/components/StatusBadge';
 import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import { BillingHandoff } from '@/lib/types';
 
 export default function BillingPage() {
+  const { user } = useAuth();
   const [handoffs, setHandoffs] = useState<BillingHandoff[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [chargeDraft, setChargeDraft] = useState<Record<string, { code: string; description: string; unitCents: string }>>({});
 
   const load = useCallback(async () => {
+    if (!user) return;
     try {
       const data = await apiFetch<BillingHandoff[]>('/billing');
       setHandoffs(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load billing hand-offs');
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     void load();

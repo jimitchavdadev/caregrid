@@ -1,5 +1,6 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { BillingStatus } from '@prisma/client';
 import { Job } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
@@ -35,7 +36,7 @@ export class BillingProcessor extends WorkerHost {
       throw new Error(`Billing handoff ${handoffId} not found`);
     }
     const recomputedTotal = handoff.items.reduce((sum, item) => sum + item.quantity * item.unitCents, 0);
-    const handoffRef = handoff.handoffRef ?? `BH-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
+    const handoffRef = handoff.handoffRef ?? `BH-${new Date().getFullYear()}-${randomUUID().slice(0, 8).toUpperCase()}`;
 
     await this.prisma.billingHandoff.update({
       where: { id: handoffId },

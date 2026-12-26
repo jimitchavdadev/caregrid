@@ -4,9 +4,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { StatusBadge } from '@/components/StatusBadge';
 import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import { Appointment, Department, Patient, StaffMember } from '@/lib/types';
 
 export default function AppointmentsPage() {
+  const { user } = useAuth();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [staff, setStaff] = useState<StaffMember[]>([]);
@@ -22,6 +24,7 @@ export default function AppointmentsPage() {
   });
 
   const load = useCallback(async () => {
+    if (!user) return;
     try {
       const [appts, pats, docs, depts] = await Promise.all([
         apiFetch<Appointment[]>('/appointments'),
@@ -42,7 +45,7 @@ export default function AppointmentsPage() {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load appointments');
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     void load();

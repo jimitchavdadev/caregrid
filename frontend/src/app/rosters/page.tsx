@@ -4,9 +4,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { StatusBadge } from '@/components/StatusBadge';
 import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import { Department, StaffMember, StaffShift } from '@/lib/types';
 
 export default function RostersPage() {
+  const { user } = useAuth();
   const [shifts, setShifts] = useState<StaffShift[]>([]);
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -21,6 +23,7 @@ export default function RostersPage() {
   });
 
   const load = useCallback(async () => {
+    if (!user) return;
     try {
       const [sList, mList, dList] = await Promise.all([
         apiFetch<StaffShift[]>('/rosters'),
@@ -38,7 +41,7 @@ export default function RostersPage() {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load rosters');
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     void load();
